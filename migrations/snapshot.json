@@ -1,0 +1,181 @@
+{
+  "version": 2,
+  "tables": [
+    {
+      "name": "audit_events",
+      "primaryKey": "id",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "type",
+          "type": "varchar(64)",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "subject_user_id",
+          "type": "uuid",
+          "nullable": true,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "attempted_email_hash",
+          "type": "varchar(64)",
+          "nullable": true,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "ip_address",
+          "type": "varchar(45)",
+          "nullable": true,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "user_agent",
+          "type": "varchar(512)",
+          "nullable": true,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "request_id",
+          "type": "varchar(128)",
+          "nullable": true,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "details",
+          "type": "text",
+          "nullable": true,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": "now()"
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "ix_audit_events_subject_created",
+          "columns": [
+            "subject_user_id",
+            "created_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_audit_events_type_created",
+          "columns": [
+            "type",
+            "created_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "primaryKey": "id",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "email",
+          "type": "varchar(254)",
+          "nullable": false,
+          "generated": false,
+          "unique": true,
+          "default": null
+        },
+        {
+          "name": "password_hash",
+          "type": "varchar(255)",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "varchar(255)",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": "'ACTIVE'"
+        },
+        {
+          "name": "failed_login_count",
+          "type": "integer",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": "0"
+        },
+        {
+          "name": "locked_until",
+          "type": "timestamptz",
+          "nullable": true,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "last_login_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "generated": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": "now()"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "generated": false,
+          "unique": false,
+          "default": "now()"
+        }
+      ],
+      "foreignKeys": []
+    }
+  ]
+}
