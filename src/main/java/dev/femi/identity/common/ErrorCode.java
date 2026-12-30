@@ -1,0 +1,69 @@
+
+package dev.femi.identity.common;
+
+import org.springframework.http.HttpStatus;
+
+public enum ErrorCode {
+
+    VALIDATION_FAILED(
+            "VALIDATION_FAILED",
+            "Request validation failed",
+            HttpStatus.BAD_REQUEST),
+
+    MALFORMED_BODY(
+            "MALFORMED_BODY",
+            "Request body is malformed",
+            HttpStatus.BAD_REQUEST),
+
+    UNSUPPORTED_MEDIA_TYPE(
+            "UNSUPPORTED_MEDIA_TYPE",
+            "Unsupported media type",
+            HttpStatus.UNSUPPORTED_MEDIA_TYPE),
+
+    METHOD_NOT_ALLOWED(
+            "METHOD_NOT_ALLOWED",
+            "HTTP method not allowed",
+            HttpStatus.METHOD_NOT_ALLOWED),
+
+    NOT_FOUND(
+            "NOT_FOUND",
+            "Resource not found",
+            HttpStatus.NOT_FOUND),
+
+    INTERNAL_SERVER_ERROR(
+            "INTERNAL_SERVER_ERROR",
+            "An unexpected error occurred",
+            HttpStatus.INTERNAL_SERVER_ERROR),
+
+    UNAUTHORIZED(
+            "UNAUTHORIZED",
+            "Authentication is required",
+            HttpStatus.UNAUTHORIZED),
+
+    FORBIDDEN(
+            "FORBIDDEN",
+            "Access is denied",
+            HttpStatus.FORBIDDEN);
+
+    private final String code;
+    private final String message;
+    private final HttpStatus status;
+
+    ErrorCode(String code, String message, HttpStatus status) {
+        this.code = code;
+        this.message = message;
+        this.status = status;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public HttpStatus getStatus() {
+        return status;
+    }
+}

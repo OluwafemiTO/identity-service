@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: identity-service
+
+  config:
+    import: optional:file:./.env[.properties]
+
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+      initialization-fail-timeout: 1
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  shutdown: graceful
+
+# application.yml
+management:
+  server:
+    port: 8081
+
+  endpoint:
+    health:
+      show-details: never # never | when-authorized | always
+
+  endpoints:
+    web:
+      exposure:
+        include: health # default; add more like: health,info,metrics
+
+# logging:
+#   structured:
+#     format:
+#       console: logstash
