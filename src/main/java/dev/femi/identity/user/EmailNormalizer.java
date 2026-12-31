@@ -7,14 +7,15 @@ import java.util.Locale;
 
 public final class EmailNormalizer {
 
-    private EmailNormalizer() {}
+    private EmailNormalizer() {
+    }
 
     public static String normalize(String email) {
         if (email == null) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);
         }
 
-        String normalized = email.trim().toLowerCase(Locale.ROOT);
+        String normalized = email.strip().toLowerCase(Locale.ROOT);
 
         if (normalized.isEmpty() || normalized.length() > 254) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED);

@@ -29,6 +29,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<jorm.version>0.3.0-SNAPSHOT</jorm.version>
+		<excludedGroups>benchmark</excludedGroups>
 	</properties>
 	<dependencies>
 		
@@ -167,6 +168,15 @@
 					<password>postgres</password>
 				</configuration>
 			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${excludedGroups}</excludedGroups>
+				</configuration>
+			</plugin>
+
 		</plugins>
 	</build>
 
