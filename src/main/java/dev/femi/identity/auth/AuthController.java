@@ -19,31 +19,44 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final RegistrationService registrationService;
+    private final LoginService loginService;
 
-    public AuthController(RegistrationService registrationService) {
+    public AuthController(
+            RegistrationService registrationService,
+            LoginService loginService) {
         this.registrationService = registrationService;
+        this.loginService = loginService;
     }
 
-    @PostMapping(
-            path = "/register",
-            consumes = MediaType.APPLICATION_JSON_VALUE,
-            produces = MediaType.APPLICATION_JSON_VALUE
-    )
+    @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<RegisterResponse> register(
             @Valid @RequestBody RegisterRequest request,
-            HttpServletRequest httpRequest
-    ) {
-        RequestContext context = new RequestContext(
-                MDC.get(RequestIdContext.MDC_KEY),
-                httpRequest.getRemoteAddr(),
-                httpRequest.getHeader("User-Agent")
-        );
+            HttpServletRequest httpRequest) {
+        RequestContext context = createRequestContext(httpRequest);
 
-        RegisterResponse response =
-                registrationService.register(request, context);
+        RegisterResponse response = registrationService.register(request, context);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest httpRequest) {
+        RequestContext context = createRequestContext(httpRequest);
+
+        LoginResponse response = loginService.login(request, context);
+
+        return ResponseEntity.ok(response);
+    }
+
+    private RequestContext createRequestContext(
+            HttpServletRequest httpRequest) {
+        return new RequestContext(
+                MDC.get(RequestIdContext.MDC_KEY),
+                httpRequest.getRemoteAddr(),
+                httpRequest.getHeader("User-Agent"));
     }
 }

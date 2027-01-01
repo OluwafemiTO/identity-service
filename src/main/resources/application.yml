@@ -31,6 +31,11 @@ identity:
     hash-length: 32
     max-concurrent-hashes: 4
     wait-timeout: 2s
+  
+  lockout:
+    threshold: 5
+    base-duration: 1m
+    max-duration: 15m
 
 management:
   server:
@@ -49,3 +54,5 @@ management:
 #   structured:
 #     format:
 #       console: logstash
+
+

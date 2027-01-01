@@ -57,7 +57,10 @@ public enum ErrorCode {
         EMAIL_ALREADY_REGISTERED(
                         "EMAIL_ALREADY_REGISTERED",
                         "An account with this email already exists",
-                        HttpStatus.CONFLICT);
+                        HttpStatus.CONFLICT),
+        INVALID_CREDENTIALS("INVALID_CREDENTIALS",
+                        "Invalid email or password",
+                        HttpStatus.UNAUTHORIZED);
 
         private final String code;
         private final String message;

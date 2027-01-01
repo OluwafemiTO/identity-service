@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -26,56 +25,64 @@ import jakarta.servlet.http.HttpServletResponse;
 @Configuration
 public class SecurityConfig {
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            ObjectMapper objectMapper) throws Exception {
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http,
+                        ObjectMapper objectMapper) throws Exception {
 
-        AuthenticationEntryPoint authenticationEntryPoint = (request, response, exception) -> writeError(response,
-                objectMapper, ErrorCode.UNAUTHORIZED);
+                AuthenticationEntryPoint authenticationEntryPoint = (request, response, exception) -> writeError(
+                                response,
+                                objectMapper, ErrorCode.UNAUTHORIZED);
 
-        AccessDeniedHandler accessDeniedHandler = (request, response, exception) -> writeError(response, objectMapper,
-                ErrorCode.FORBIDDEN);
+                AccessDeniedHandler accessDeniedHandler = (request, response, exception) -> writeError(response,
+                                objectMapper,
+                                ErrorCode.FORBIDDEN);
 
-        http
-                .csrf(AbstractHttpConfigurer::disable)
+                http
+                                .csrf(AbstractHttpConfigurer::disable)
 
-                .sessionManagement(session -> session.sessionCreationPolicy(
-                        SessionCreationPolicy.STATELESS))
+                                .sessionManagement(session -> session.sessionCreationPolicy(
+                                                SessionCreationPolicy.STATELESS))
 
-                .formLogin(AbstractHttpConfigurer::disable)
-                .httpBasic(AbstractHttpConfigurer::disable)
-                .logout(AbstractHttpConfigurer::disable)
-                .requestCache(AbstractHttpConfigurer::disable)
+                                .formLogin(AbstractHttpConfigurer::disable)
+                                .httpBasic(AbstractHttpConfigurer::disable)
+                                .logout(AbstractHttpConfigurer::disable)
+                                .requestCache(AbstractHttpConfigurer::disable)
 
-                .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint(authenticationEntryPoint)
-                        .accessDeniedHandler(accessDeniedHandler))
+                                .exceptionHandling(exceptions -> exceptions
+                                                .authenticationEntryPoint(authenticationEntryPoint)
+                                                .accessDeniedHandler(accessDeniedHandler))
 
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/v1/auth/register", "/v1/auth/login").permitAll()
-                        .requestMatchers("/v1/auth/**").permitAll()
-                        .requestMatchers("/actuator/health").permitAll()
-                        .anyRequest().denyAll());
+                                .authorizeHttpRequests(auth -> auth
+                                                .requestMatchers(
+                                                                "/v1/auth/register",
+                                                                "/v1/auth/login")
+                                                .permitAll()
+                                                .requestMatchers(
+                                                                "/v1/auth/**",
+                                                                "/v1/private/**")
+                                                .authenticated()
+                                                .requestMatchers("/actuator/health").permitAll()
+                                                .anyRequest().permitAll());
 
-        return http.build();
-    }
+                return http.build();
+        }
 
-    private void writeError(
-            HttpServletResponse response,
-            ObjectMapper objectMapper,
-            ErrorCode errorCode) throws IOException {
+        private void writeError(
+                        HttpServletResponse response,
+                        ObjectMapper objectMapper,
+                        ErrorCode errorCode) throws IOException {
 
-        String requestId = MDC.get(RequestIdContext.MDC_KEY);
+                String requestId = MDC.get(RequestIdContext.MDC_KEY);
 
-        ApiError apiError = ApiError.of(
-                errorCode,
-                requestId != null ? requestId : "unknown");
+                ApiError apiError = ApiError.of(
+                                errorCode,
+                                requestId != null ? requestId : "unknown");
 
-        response.setStatus(errorCode.getStatus().value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                response.setStatus(errorCode.getStatus().value());
+                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                response.setCharacterEncoding(StandardCharsets.UTF_8.name());
 
-        objectMapper.writeValue(response.getOutputStream(), apiError);
-    }
+                objectMapper.writeValue(response.getOutputStream(), apiError);
+        }
 }
