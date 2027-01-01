@@ -37,6 +37,9 @@ identity:
     base-duration: 1m
     max-duration: 15m
 
+  http:
+    max-request-body-size: 8192
+
 management:
   server:
     port: 8081

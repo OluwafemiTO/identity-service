@@ -60,7 +60,11 @@ public enum ErrorCode {
                         HttpStatus.CONFLICT),
         INVALID_CREDENTIALS("INVALID_CREDENTIALS",
                         "Invalid email or password",
-                        HttpStatus.UNAUTHORIZED);
+                        HttpStatus.UNAUTHORIZED),
+        PAYLOAD_TOO_LARGE(
+                        "PAYLOAD_TOO_LARGE",
+                        "Request body exceeds the allowed size",
+                        HttpStatus.CONTENT_TOO_LARGE);
 
         private final String code;
         private final String message;
