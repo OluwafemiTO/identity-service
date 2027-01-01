@@ -9,13 +9,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import dev.femi.identity.auth.LockoutProperties;
+import dev.femi.identity.common.HttpRequestProperties;
 import dev.femi.identity.db.JormClient;
 import dev.femi.identity.password.PasswordProperties;
 
 @Configuration
 @EnableConfigurationProperties({
         PasswordProperties.class,
-        LockoutProperties.class
+        LockoutProperties.class,
+        HttpRequestProperties.class
 })
 public class JormConfig {
 
