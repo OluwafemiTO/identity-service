@@ -38,7 +38,7 @@ class SkeletonTests extends IntegrationTestSupport {
         String requestId = "unknown-path-test-123";
 
         MvcResult result = mockMvc.perform(
-                get("/v1/auth/nothing")
+                get("/v1/unknown")
                         .header("x-request-id", requestId))
                 .andExpect(status().isNotFound())
                 .andReturn();
@@ -52,7 +52,7 @@ class SkeletonTests extends IntegrationTestSupport {
         String requestId = "client-request_123-ABC";
 
         MvcResult result = mockMvc.perform(
-                get("/v1/auth/nothing")
+                get("/v1/unknown")
                         .header("x-request-id", requestId))
                 .andExpect(status().isNotFound())
                 .andReturn();
@@ -67,7 +67,7 @@ class SkeletonTests extends IntegrationTestSupport {
         String invalidRequestId = "invalid request id";
 
         MvcResult result = mockMvc.perform(
-                get("/v1/auth/nothing")
+                get("/v1/unknown")
                         .header("x-request-id", invalidRequestId))
                 .andExpect(status().isNotFound())
                 .andReturn();

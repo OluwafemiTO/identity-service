@@ -1,4 +1,3 @@
-
 package dev.femi.identity.support;
 
 import java.nio.file.Path;
@@ -18,10 +17,11 @@ import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({
+        TestcontainersConfiguration.class,
+        TestPasswordConfiguration.class
+})
 public abstract class IntegrationTestSupport {
-
-    private static boolean migrationsApplied;
 
     @Autowired
     protected MockMvc mockMvc;
@@ -33,12 +33,7 @@ public abstract class IntegrationTestSupport {
     private DataSource dataSource;
 
     @BeforeEach
-    void applyMigrationsOnce() throws Exception {
-        synchronized (IntegrationTestSupport.class) {
-            if (!migrationsApplied) {
-                new Migrator(dataSource).apply(Path.of("migrations"));
-                migrationsApplied = true;
-            }
-        }
+    void applyMigrations() throws Exception {
+        new Migrator(dataSource).apply(Path.of("migrations"));
     }
 }

@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import dev.femi.identity.audit.AuditEmailHasher;
 import dev.femi.identity.audit.AuditEventRecord;
 import dev.femi.identity.audit.AuditService;
 import dev.femi.identity.db.JormClient;
@@ -34,6 +35,7 @@ import dev.femi.identity.password.PasswordHasher;
 import dev.femi.identity.password.PasswordPolicy;
 import dev.femi.identity.support.IntegrationTestSupport;
 import dev.femi.identity.user.UserRecord;
+import tools.jackson.databind.json.JsonMapper;
 
 class RegistrationTests extends IntegrationTestSupport {
 
@@ -54,6 +56,9 @@ class RegistrationTests extends IntegrationTestSupport {
 
     @Autowired
     private PasswordPolicy passwordPolicy;
+
+    @Autowired
+    private AuditEmailHasher auditEmailHasher;
 
     @BeforeEach
     void cleanDatabase() {
@@ -272,7 +277,9 @@ class RegistrationTests extends IntegrationTestSupport {
 
     @Test
     void auditFailureRollsBackUserCreation() {
-        AuditService failingAuditService = new AuditService() {
+        AuditService failingAuditService = new AuditService(
+                JsonMapper.builder().build(),
+                auditEmailHasher) {
             @Override
             public void record(
                     JormClient tx,
@@ -297,34 +304,33 @@ class RegistrationTests extends IntegrationTestSupport {
     }
 
     @Test
-void registrationDoesNotLogPasswordOrHash() throws Exception {
-    Logger rootLogger = (Logger) LoggerFactory.getLogger(
-            Logger.ROOT_LOGGER_NAME
-    );
+    void registrationDoesNotLogPasswordOrHash() throws Exception {
+        Logger rootLogger = (Logger) LoggerFactory.getLogger(
+                Logger.ROOT_LOGGER_NAME);
 
-    ListAppender<ILoggingEvent> appender = new ListAppender<>();
-    appender.start();
-    rootLogger.addAppender(appender);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        rootLogger.addAppender(appender);
 
-    try {
-        MvcResult result = register("logs@example.com", PASSWORD);
+        try {
+            MvcResult result = register("logs@example.com", PASSWORD);
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(201);
+            assertThat(result.getResponse().getStatus()).isEqualTo(201);
 
-        UserRecord user = jorm.user()
-                .findByEmail("logs@example.com")
-                .orElseThrow();
+            UserRecord user = jorm.user()
+                    .findByEmail("logs@example.com")
+                    .orElseThrow();
 
-        String logs = appender.list.stream()
-                .map(ILoggingEvent::getFormattedMessage)
-                .collect(Collectors.joining("\n"));
+            String logs = appender.list.stream()
+                    .map(ILoggingEvent::getFormattedMessage)
+                    .collect(Collectors.joining("\n"));
 
-        assertThat(logs)
-                .doesNotContain(PASSWORD)
-                .doesNotContain(user.passwordHash());
-    } finally {
-        rootLogger.detachAppender(appender);
-        appender.stop();
+            assertThat(logs)
+                    .doesNotContain(PASSWORD)
+                    .doesNotContain(user.passwordHash());
+        } finally {
+            rootLogger.detachAppender(appender);
+            appender.stop();
+        }
     }
-}
 }
