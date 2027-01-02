@@ -1,4 +1,4 @@
-#Identity Service
+# Identity Service
 
 A standalone authentication service built with Spring Boot, PostgreSQL and jorm (a custom compile-time ORM). It registers users, verifies passwords with Argon2id, protects accounts against guessing, and records security-sensitive events in an append-only audit log.
 
