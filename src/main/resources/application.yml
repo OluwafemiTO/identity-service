@@ -53,9 +53,4 @@ management:
       exposure:
         include: health # default; add more like: health,info,metrics
 
-# logging:
-#   structured:
-#     format:
-#       console: logstash
-
-
+# JSON logging is enabled by the "prod" profile (application-prod.yml).

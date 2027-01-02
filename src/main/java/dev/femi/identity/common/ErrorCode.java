@@ -64,7 +64,11 @@ public enum ErrorCode {
         PAYLOAD_TOO_LARGE(
                         "PAYLOAD_TOO_LARGE",
                         "Request body exceeds the allowed size",
-                        HttpStatus.CONTENT_TOO_LARGE);
+                        HttpStatus.CONTENT_TOO_LARGE),
+        NOT_ACCEPTABLE(
+                        "NOT_ACCEPTABLE",
+                        "Requested response format is not supported",
+                        HttpStatus.NOT_ACCEPTABLE);
 
         private final String code;
         private final String message;

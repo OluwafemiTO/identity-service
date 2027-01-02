@@ -32,15 +32,15 @@ class SkeletonTests extends IntegrationTestSupport {
     void contextLoads() {
     }
 
-    // 2. Unknown paths return 404 with matching request IDs.
+    // 2. Unknown paths are denied by default (401) with matching request IDs.
     @Test
-    void unknownPathReturns404WithRequestId() throws Exception {
+    void unknownPathReturns401WithRequestId() throws Exception {
         String requestId = "unknown-path-test-123";
 
         MvcResult result = mockMvc.perform(
                 get("/v1/unknown")
                         .header("x-request-id", requestId))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isUnauthorized())
                 .andReturn();
 
         assertEnvelopeRequestIdMatchesHeader(result);
@@ -54,7 +54,7 @@ class SkeletonTests extends IntegrationTestSupport {
         MvcResult result = mockMvc.perform(
                 get("/v1/unknown")
                         .header("x-request-id", requestId))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isUnauthorized())
                 .andReturn();
 
         assertEquals(
@@ -69,7 +69,7 @@ class SkeletonTests extends IntegrationTestSupport {
         MvcResult result = mockMvc.perform(
                 get("/v1/unknown")
                         .header("x-request-id", invalidRequestId))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isUnauthorized())
                 .andReturn();
 
         String responseId = result.getResponse()

@@ -1,12 +1,13 @@
 package dev.femi.identity.user;
 
-import dev.femi.identity.common.ApiException;
-
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+import dev.femi.identity.common.ApiException;
 
 class EmailNormalizerTests {
 
@@ -14,8 +15,7 @@ class EmailNormalizerTests {
     void trimsAndLowercasesEmail() {
         assertEquals(
                 "ada@example.com",
-                EmailNormalizer.normalize("  ADA@EXAMPLE.COM  ")
-        );
+                EmailNormalizer.normalize("  ADA@EXAMPLE.COM  "));
     }
 
     @Test
@@ -27,8 +27,7 @@ class EmailNormalizerTests {
 
             assertEquals(
                     "ada@example.com",
-                    EmailNormalizer.normalize("ADA@EXAMPLE.COM")
-            );
+                    EmailNormalizer.normalize("ADA@EXAMPLE.COM"));
         } finally {
             Locale.setDefault(previousLocale);
         }
@@ -38,8 +37,7 @@ class EmailNormalizerTests {
     void rejectsNullEmail() {
         assertThrows(
                 ApiException.class,
-                () -> EmailNormalizer.normalize(null)
-        );
+                () -> EmailNormalizer.normalize(null));
     }
 
     @Test
@@ -71,10 +69,20 @@ class EmailNormalizerTests {
     }
 
     @Test
+    void rejectsCharactersThatLowercaseIntoAscii() {
+        // U+212A KELVIN SIGN lowercases to an ASCII "k". Validation has to
+        // happen before lowercasing, or this would be accepted.
+        assertInvalid("\u212A@example.com");
+        assertInvalid("\u212Aelvin@example.com");
+        assertInvalid("ada@exam\u212Aple.com");
+    }
+
+    @Test
     void rejectsWhitespaceInsideEmail() {
         assertInvalid("ada smith@example.com");
         assertInvalid("ada@ example.com");
         assertInvalid("ada@example .com");
+        assertInvalid("ada\n@example.com");
     }
 
     @Test
@@ -90,10 +98,49 @@ class EmailNormalizerTests {
         assertInvalid("ada@");
     }
 
+    @Test
+    void rejectsCharactersOutsideTheAllowlist() {
+        assertInvalid("a,b@example.com");
+        assertInvalid("<a>@example.com");
+        assertInvalid("\"a\"@example.com");
+        assertInvalid("a;b@example.com");
+        assertInvalid("a'b@example.com");
+        assertInvalid("ada@exa_mple.com");
+        assertInvalid("ada@exam!ple.com");
+        assertInvalid("ada@exam+ple.com");
+    }
+
+    @Test
+    void requiresADotInTheDomain() {
+        assertInvalid("ada@localhost");
+        assertInvalid("ada@example");
+    }
+
+    @Test
+    void rejectsMisplacedPunctuation() {
+        assertInvalid(".ada@example.com");
+        assertInvalid("ada.@example.com");
+        assertInvalid("ada..x@example.com");
+        assertInvalid("ada@.example.com");
+        assertInvalid("ada@example.com.");
+        assertInvalid("ada@-example.com");
+        assertInvalid("ada@example.com-");
+        assertInvalid("ada@example..com");
+    }
+
+    @Test
+    void acceptsCommonLegitimateShapes() {
+        assertEquals(
+                "first.last+tag@sub.example.co.uk",
+                EmailNormalizer.normalize("First.Last+Tag@Sub.Example.CO.UK"));
+        assertEquals(
+                "o_brien-x%y@example.com",
+                EmailNormalizer.normalize("o_brien-x%y@example.com"));
+    }
+
     private void assertInvalid(String email) {
         assertThrows(
                 ApiException.class,
-                () -> EmailNormalizer.normalize(email)
-        );
+                () -> EmailNormalizer.normalize(email));
     }
 }

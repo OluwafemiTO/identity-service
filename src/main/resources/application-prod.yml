@@ -1,0 +1,6 @@
+# Activated with SPRING_PROFILES_ACTIVE=prod (set by the Docker setup).
+# Structured JSON logs, including the request ID from the MDC.
+logging:
+  structured:
+    format:
+      console: logstash

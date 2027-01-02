@@ -63,7 +63,7 @@ public class SecurityConfig {
                                                                 "/v1/private/**")
                                                 .authenticated()
                                                 .requestMatchers("/actuator/health").permitAll()
-                                                .anyRequest().permitAll());
+                                                .anyRequest().denyAll());
 
                 return http.build();
         }
